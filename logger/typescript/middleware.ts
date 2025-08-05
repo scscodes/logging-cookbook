@@ -1,3 +1,42 @@
+// ===================================================================
+// MIDDLEWARE IMPLEMENTATIONS
+// ===================================================================
+// Purpose: HTTP request/response logging for Node.js frameworks
+// Dependencies: Express types (optional)
+//
+// Supported Frameworks:
+// - Express: ExpressLoggingMiddleware
+// - NestJS: NestJSLoggingInterceptor
+// - Next.js: NextJSLoggingMiddleware
+// - Koa: KoaLoggingMiddleware
+// - WebSocket: WebSocketLoggingMiddleware
+// - Generic HTTP: HTTPServerLoggingMiddleware
+//
+// Features:
+// - Request correlation IDs (8-character random)
+// - Performance tracking (Date.now() based)
+// - Client IP extraction (X-Forwarded-For aware)
+// - Error/exception capture
+// - WebSocket connection/message logging
+// - Path filtering (health checks, metrics)
+//
+// Request Context Interface:
+// - requestId: string
+// - startTime: number (timestamp)
+// - method, path, userAgent, ipAddress
+// - metadata: Record<string, any>
+//
+// Usage:
+//   // Express
+//   import { createExpressMiddleware } from './logger/middleware';
+//   app.use(createExpressMiddleware());
+//   
+//   // Manual tracking
+//   import { RequestTracker } from './logger/middleware';
+//   const tracker = new RequestTracker('POST', '/api/endpoint');
+//   await tracker.track(() => processRequest());
+// ===================================================================
+
 import { Request, Response, NextFunction } from 'express';
 import { getConfig } from './config';
 import { log } from './factory';

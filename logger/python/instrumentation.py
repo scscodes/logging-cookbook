@@ -1,3 +1,38 @@
+# ===================================================================
+# AUTO-INSTRUMENTATION SYSTEM
+# ===================================================================
+# Purpose: Automatic method wrapping for zero-touch logging
+# Dependencies: re, functools, inspect
+#
+# Key Components:
+# - PatternMatcher: Wildcard and regex pattern matching for class names
+# - MethodWrapper: Wraps methods with entry/exit/exception logging
+# - LoggedMeta: Metaclass that auto-instruments matching classes
+# - LoggerMixin: Mixin for inheritance-based instrumentation
+# - Base classes: LoggedClass, BaseService, BaseController, BaseHandler
+#
+# Pattern Matching:
+# - Wildcard: Base*, *Handler, *Service
+# - Regex: ^(Base|Abstract).*, .*Controller$
+# - Method patterns: .* (all methods by default)
+#
+# Silence Control:
+# - CLI flags: --silent
+# - Environment: LOG_SILENT=true
+# - Class attribute: _silent = True
+# - Instance parameter: MyClass(silent=True)
+#
+# Usage:
+#   from logger import BaseService, logged_class
+#   
+#   class UserService(BaseService):  # Auto-logged
+#       def get_user(self): pass     # Auto-wrapped
+#   
+#   @logged_class
+#   class CustomClass:  # Manual instrumentation
+#       def method(self): pass
+# ===================================================================
+
 import re
 import functools
 import inspect

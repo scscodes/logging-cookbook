@@ -1,0 +1,59 @@
+# Testing: Minimal console output, detailed file for debugging
+logger:
+  name: "test-logger"
+  version: "1.0"
+
+levels:
+  default: "FATAL"
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: false
+      level: "FATAL"
+      format: "structured"
+    - type: "file"
+      enabled: true
+      level: "DEBUG"
+      format: "structured"
+      path: "./test-logs/test-run.log"
+      rotation:
+        enabled: false
+
+  formats:
+    structured:
+      timestamp: "short"
+      timezone: "local"
+      include_caller: true
+      include_stack: true
+
+context:
+  auto_inject: ["timestamp", "level", "caller_info"]
+  custom_fields:
+    environment: "test"
+    test_runner: "${TEST_RUNNER}"
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: false
+    fallback_to_console: false
+  performance:
+    async_mode: false
+    buffer_size: 50
+    lazy_evaluation: false
+
+auto_instrument:
+  patterns: ["Test*", "Mock*", "*TestCase"]
+  regex_patterns: ["^Test.*", ".*Test$"]
+  method_patterns: ["test_.*", "setup_.*", "teardown_.*"]
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

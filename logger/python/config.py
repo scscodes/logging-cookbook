@@ -1,8 +1,37 @@
+# ===================================================================
+# LOGGER CONFIG LOADER
+# ===================================================================
+# Purpose: Loads and manages logger configuration from YAML files
+# Dependencies: yaml, os, sys, pathlib
+# 
+# Key Features:
+# - Searches for .log-config.yaml in multiple locations
+# - Environment-specific config support (dev/test/prod)
+# - CLI and environment variable overrides
+# - Graceful fallback to defaults on errors
+# - Config validation and warning tracking
+#
+# Usage:
+#   from logger.config import get_config, reload_config
+#   config = get_config()  # Load config once
+#   config = reload_config()  # Force reload
+#
+# Config Search Order:
+#   1. .log-config.{env}.yaml
+#   2. .log-config.yaml
+#   3. config/log-config.{env}.yaml
+#   4. config/log-config.yaml
+#   5. .config/log-config.{env}.yaml
+#   6. .config/log-config.yaml
+#   7. Built-in defaults
+# ===================================================================
+
 import os
 import sys
 import yaml
 from pathlib import Path
 from typing import Dict, Any, Optional, List
+from datetime import datetime
 
 
 class ConfigLoader:

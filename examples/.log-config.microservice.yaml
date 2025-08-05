@@ -1,0 +1,57 @@
+# Microservice: Correlation IDs, structured JSON for log aggregation
+logger:
+  name: "microservice-logger"
+  version: "1.0"
+
+levels:
+  default: "INFO"
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "INFO"
+      format: "structured"
+
+  formats:
+    structured:
+      timestamp: "iso8601"
+      timezone: "UTC"
+      include_caller: true
+      include_stack: false
+
+context:
+  auto_inject: ["timestamp", "level", "caller_info"]
+  custom_fields:
+    service_name: "user-service"
+    service_version: "2.1.0"
+    environment: "${NODE_ENV}"
+    instance_id: "${INSTANCE_ID}"
+    cluster: "${CLUSTER_NAME}"
+    trace_id: "${TRACE_ID}"
+    span_id: "${SPAN_ID}"
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: true
+    fallback_to_console: true
+  performance:
+    async_mode: false
+    buffer_size: 1000
+    lazy_evaluation: true
+
+auto_instrument:
+  patterns: ["*Service", "*Handler", "*Client", "*Repository"]
+  regex_patterns: ["^(HTTP|gRPC|DB).*", ".*Client$", ".*Repository$"]
+  method_patterns: ["call_.*", "fetch_.*", "save_.*", "handle_.*"]
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

@@ -1,0 +1,61 @@
+# Debug: Maximum verbosity, stack traces, method entry/exit
+logger:
+  name: "debug-logger"
+  version: "1.0"
+
+levels:
+  default: "TRACE"      # Maximum verbosity
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "TRACE"
+      format: "structured"
+    
+    - type: "file"
+      enabled: true
+      level: "TRACE"
+      format: "structured"
+      path: "./logs/debug-session.log"
+      rotation:
+        enabled: false    # Single file for debug session
+
+  formats:
+    structured:
+      timestamp: "short"
+      timezone: "local"
+      include_caller: true
+      include_stack: true   # Full stack traces
+
+context:
+  auto_inject: ["timestamp", "level", "caller_info"]
+  custom_fields:
+    debug_session: true
+    developer: "${USER}"
+    debug_started: "${DEBUG_START_TIME}"
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: false  # Surface all errors
+    fallback_to_console: true
+  performance:
+    async_mode: false
+    buffer_size: 10       # Immediate output
+    lazy_evaluation: false
+
+auto_instrument:
+  patterns: ["*"]        # Instrument everything
+  regex_patterns: [".*"] # Match all classes
+  method_patterns: [".*"] # Match all methods
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

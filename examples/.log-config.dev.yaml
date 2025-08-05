@@ -1,0 +1,59 @@
+# Development: Verbose logging, console + debug file
+logger:
+  name: "dev-logger"
+  version: "1.0"
+
+levels:
+  default: "DEBUG"
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "DEBUG"
+      format: "structured"
+    - type: "file"
+      enabled: true
+      level: "TRACE"
+      format: "structured"
+      path: "./logs/development.log"
+      rotation:
+        enabled: false
+
+  formats:
+    structured:
+      timestamp: "short"
+      timezone: "local"
+      include_caller: true
+      include_stack: false
+
+context:
+  auto_inject: ["timestamp", "level", "caller_info"]
+  custom_fields:
+    environment: "development"
+    developer: "${USER}"
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: false
+    fallback_to_console: true
+  performance:
+    async_mode: false
+    buffer_size: 100
+    lazy_evaluation: true
+
+auto_instrument:
+  patterns: ["Base*", "*Handler", "*Service", "*Manager", "LoggedClass"]
+  regex_patterns: ["^(Base|Abstract).*", ".*Controller$", ".*Processor$"]
+  method_patterns: [".*"]
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

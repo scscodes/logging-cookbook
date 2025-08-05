@@ -1,0 +1,86 @@
+# API Gateway: Request/response logging, rate limiting, security events
+logger:
+  name: "gateway-logger"
+  version: "1.0"
+
+levels:
+  default: "INFO"
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "WARN"
+      format: "structured"
+    
+    - type: "file"
+      enabled: true
+      level: "INFO"      # All requests
+      format: "structured"
+      path: "/var/log/gateway/requests.log"
+      rotation:
+        enabled: true
+        max_size_mb: 1000  # Large files for high request volume
+        max_files: 7
+        rotation_time: "hourly"  # Hourly for high traffic
+    
+    - type: "file"
+      enabled: true
+      level: "WARN"      # Rate limits, auth failures
+      format: "structured"
+      path: "/var/log/gateway/security.log"
+      rotation:
+        enabled: true
+        max_size_mb: 100
+        max_files: 30
+        rotation_time: "daily"
+    
+    - type: "file"
+      enabled: true
+      level: "ERROR"     # Gateway errors
+      format: "structured"
+      path: "/var/log/gateway/errors.log"
+      rotation:
+        enabled: true
+        max_size_mb: 200
+        max_files: 14
+        rotation_time: "daily"
+
+  formats:
+    structured:
+      timestamp: "iso8601"
+      timezone: "UTC"
+      include_caller: false  # Performance optimization
+      include_stack: false
+
+context:
+  auto_inject: ["timestamp", "level"]
+  custom_fields:
+    gateway_id: "${GATEWAY_ID}"
+    cluster: "${CLUSTER}"
+    region: "${AWS_REGION}"
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: true
+    fallback_to_console: true
+  performance:
+    async_mode: false
+    buffer_size: 5000    # Very large buffer for high traffic
+    lazy_evaluation: true
+
+auto_instrument:
+  patterns: ["*Gateway", "*Proxy", "*Router", "*Middleware"]
+  regex_patterns: ["^(Auth|Rate|Route).*", ".*Middleware$", ".*Filter$"]
+  method_patterns: ["route_.*", "proxy_.*", "auth_.*", "rate_limit_.*"]
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

@@ -1,0 +1,86 @@
+# High-traffic web: Optimized for performance, separate request logs
+logger:
+  name: "web-app-logger"
+  version: "1.0"
+
+levels:
+  default: "INFO"
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "WARN"      # Only warnings+ to console
+      format: "structured"
+    
+    - type: "file"
+      enabled: true
+      level: "ERROR"     # Errors only
+      format: "structured"
+      path: "/var/log/webapp/errors.log"
+      rotation:
+        enabled: true
+        max_size_mb: 200
+        max_files: 14      # 2 weeks
+        rotation_time: "daily"
+    
+    - type: "file"
+      enabled: true
+      level: "INFO"      # Application logs
+      format: "structured"
+      path: "/var/log/webapp/app.log"
+      rotation:
+        enabled: true
+        max_size_mb: 500   # Large files for high traffic
+        max_files: 7       # 1 week
+        rotation_time: "daily"
+    
+    - type: "file"
+      enabled: true
+      level: "DEBUG"     # Request/performance logs
+      format: "structured"
+      path: "/var/log/webapp/requests.log"
+      rotation:
+        enabled: true
+        max_size_mb: 1000  # Very large for request logs
+        max_files: 3       # 3 days only
+        rotation_time: "daily"
+
+  formats:
+    structured:
+      timestamp: "iso8601"
+      timezone: "UTC"
+      include_caller: false  # Skip caller info for performance
+      include_stack: false
+
+context:
+  auto_inject: ["timestamp", "level"]  # Minimal context for performance
+  custom_fields:
+    environment: "production"
+    service: "web-app"
+    datacenter: "${DATACENTER}"
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: true
+    fallback_to_console: true
+  performance:
+    async_mode: false
+    buffer_size: 2000    # Large buffer for high traffic
+    lazy_evaluation: true
+
+auto_instrument:
+  patterns: ["*Controller", "*Service"]  # Web-specific patterns
+  regex_patterns: [".*Handler$", ".*Middleware$"]
+  method_patterns: ["handle_.*", "process_.*", "middleware_.*"]
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

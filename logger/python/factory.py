@@ -1,3 +1,30 @@
+# ===================================================================
+# LOGGER FACTORY & CORE HANDLERS
+# ===================================================================
+# Purpose: Core logging implementation with handlers and formatters
+# Dependencies: sys, os, inspect, functools, datetime, pathlib, glob
+#
+# Key Components:
+# - LogLevel: Level constants and utilities
+# - LogContext: Caller info extraction and metadata injection
+# - LogHandler: Base class for output handlers
+# - ConsoleHandler: Console output with stderr/stdout routing
+# - FileHandler: File output with rotation support
+# - Logger: Main logging class with level filtering
+# - LoggerFactory: Singleton factory for logger instances
+#
+# Handler Features:
+# - Per-handler level overrides (inherit from global or specify)
+# - Automatic file rotation (size-based and time-based)
+# - Graceful error handling with fallbacks
+# - Structured logging format: [LEVEL][TIME TZ][function][line]
+#
+# Usage:
+#   from logger import log, Logger, LoggerFactory
+#   log.info("Message")  # Global logger instance
+#   logger = LoggerFactory.get_logger("custom")  # Named logger
+# ===================================================================
+
 import sys
 import os
 import inspect
@@ -135,6 +162,16 @@ class LogHandler:
         """Handle a log entry. Override in subclasses."""
         raise NotImplementedError
     
+    def should_handle(self, level: str) -> bool:
+        """Check if this handler should handle the given log level."""
+        if not self.enabled:
+            return False
+        
+        level_value = LogLevel.from_string(level)
+        handler_level = LogLevel.from_string(self.config.get('level', 'INFO')) if self.config.get('level') != 'inherit' else LogLevel.INFO
+        
+        return level_value >= handler_level
+    
     def format_entry(self, entry: Dict[str, Any]) -> str:
         """Format log entry for output."""
         # New format: [LEVEL][TIME TIMEZONE][location...][###]
@@ -184,33 +221,7 @@ class ConsoleHandler(LogHandler):
                 pass
 
 
-class FileHandler(LogHandler):
-    """File output handler with rotation support."""
-    
-    def __init__(self, config: Dict[str, Any]):
-        super().__init__(config)
-        self.path = config.get('path', './app.log')
-        self.rotation_config = config.get('rotation', {})
-        self.rotation_enabled = self.rotation_config.get('enabled', False)
-        self.max_size_mb = self.rotation_config.get('max_size_mb', 10)
-        self.max_files = self.rotation_config.get('max_files', 5)
-        self.rotation_time = self.rotation_config.get('rotation_time', 'daily')
-        
-        # Ensure directory exists
-        self._ensure_directory()
-        
-        # Track last rotation check for time-based rotation
-        self._last_rotation_check = datetime.now()
-        
-    def _ensure_directory(self):
-        """Ensure log directory exists."""
-        try:
-            log_dir = Path(self.path).parent
-            log_dir.mkdir(parents=True, exist_ok=True)
-        except Exception:
-            # Fall back to current directory if can't create log dir
-            self.path = './app.log'
-    
+
 class FileHandler(LogHandler):
     """File output handler with rotation support."""
     

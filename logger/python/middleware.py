@@ -1,3 +1,43 @@
+# ===================================================================
+# MIDDLEWARE IMPLEMENTATIONS
+# ===================================================================
+# Purpose: HTTP request/response logging for web frameworks
+# Dependencies: time, uuid, traceback
+#
+# Supported Frameworks:
+# - Flask: FlaskLoggingMiddleware
+# - Django: DjangoLoggingMiddleware  
+# - FastAPI: FastAPILoggingMiddleware
+# - WSGI: WSGILoggingMiddleware (generic)
+#
+# Features:
+# - Request correlation IDs
+# - Duration tracking (milliseconds)
+# - Client IP and User-Agent extraction
+# - Error/exception logging
+# - Configurable path filtering (skip /health, /ping)
+# - Silent mode support
+#
+# Request Context:
+# - request_id: Unique identifier
+# - method, path, ip_address, user_agent
+# - start_time, duration_ms
+# - Custom metadata support
+#
+# Usage:
+#   # Flask
+#   from logger.middleware import create_flask_middleware
+#   create_flask_middleware(app)
+#   
+#   # Django (settings.py)
+#   MIDDLEWARE = ['logger.middleware.DjangoLoggingMiddleware']
+#   
+#   # Manual tracking
+#   from logger import RequestTracker
+#   with RequestTracker('POST', '/api/endpoint'):
+#       process_request()
+# ===================================================================
+
 import time
 import uuid
 import traceback

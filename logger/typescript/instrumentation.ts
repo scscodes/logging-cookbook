@@ -1,3 +1,42 @@
+// ===================================================================
+// AUTO-INSTRUMENTATION SYSTEM
+// ===================================================================
+// Purpose: Automatic method decoration for zero-touch logging
+// Dependencies: None (pure TypeScript/JavaScript)
+//
+// Key Components:
+// - PatternMatcher: Wildcard and regex matching for class names
+// - MethodWrapper: Function wrapping with entry/exit/exception logging
+// - Base classes: LoggedClass, BaseService, BaseController, BaseHandler
+// - Decorators: @autoInstrument, @logged, @track, @audit
+//
+// Pattern Matching:
+// - Wildcard: Base*, *Handler, *Service
+// - Regex: ^(Base|Abstract).*, .*Controller$
+// - Method patterns: .* (all methods by default)
+//
+// Silence Control:
+// - CLI flags: --silent (auto-detected in constructor)
+// - Environment: LOG_SILENT=true
+// - Class property: private _silent = true
+// - Constructor parameter: new MyClass(silent: true)
+//
+// Usage:
+//   import { BaseService, logged, createLoggedProxy } from './logger/instrumentation';
+//   
+//   class UserService extends BaseService {  // Auto-logged
+//       getUser() { }  // Auto-wrapped
+//   }
+//   
+//   @logged
+//   class CustomClass {  // Manual instrumentation
+//       method() { }
+//   }
+//
+//   // Proxy-based wrapping for maximum compatibility
+//   const wrapped = createLoggedProxy(instance);
+// ===================================================================
+
 import { getConfig, LoggerConfig } from './config';
 import { log } from './factory';
 

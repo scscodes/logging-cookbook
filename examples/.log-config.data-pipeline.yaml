@@ -1,0 +1,87 @@
+# Data Pipeline: Batch processing, progress tracking, separate error handling
+logger:
+  name: "pipeline-logger"
+  version: "1.0"
+
+levels:
+  default: "INFO"
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "INFO"
+      format: "structured"
+    
+    - type: "file"
+      enabled: true
+      level: "DEBUG"     # Detailed processing logs
+      format: "structured"
+      path: "./logs/pipeline-debug.log"
+      rotation:
+        enabled: true
+        max_size_mb: 200
+        max_files: 5
+        rotation_time: "daily"
+    
+    - type: "file"
+      enabled: true
+      level: "ERROR"     # Processing errors
+      format: "structured"
+      path: "./logs/pipeline-errors.log"
+      rotation:
+        enabled: true
+        max_size_mb: 100
+        max_files: 30
+        rotation_time: "weekly"
+    
+    - type: "file"
+      enabled: true
+      level: "INFO"      # Progress and metrics
+      format: "structured"
+      path: "./logs/pipeline-progress.log"
+      rotation:
+        enabled: true
+        max_size_mb: 50
+        max_files: 10
+        rotation_time: "daily"
+
+  formats:
+    structured:
+      timestamp: "iso8601"
+      timezone: "local"
+      include_caller: true
+      include_stack: true   # Stack traces for debugging
+
+context:
+  auto_inject: ["timestamp", "level", "caller_info"]
+  custom_fields:
+    pipeline_name: "${PIPELINE_NAME}"
+    job_id: "${JOB_ID}"
+    batch_id: "${BATCH_ID}"
+    worker_id: "${WORKER_ID}"
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: true
+    fallback_to_console: true
+  performance:
+    async_mode: false
+    buffer_size: 500
+    lazy_evaluation: true
+
+auto_instrument:
+  patterns: ["*Processor", "*Pipeline", "*Job", "*Worker", "*Extractor", "*Transformer", "*Loader"]
+  regex_patterns: ["^(Extract|Transform|Load).*", ".*Processor$", ".*Pipeline$"]
+  method_patterns: ["process_.*", "extract_.*", "transform_.*", "load_.*", "validate_.*"]
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

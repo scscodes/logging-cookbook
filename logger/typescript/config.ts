@@ -1,3 +1,31 @@
+// ===================================================================
+// LOGGER CONFIG LOADER
+// ===================================================================
+// Purpose: Loads and manages logger configuration from YAML files
+// Dependencies: fs, path, js-yaml
+// 
+// Key Features:
+// - Searches for .log-config.yaml in multiple locations
+// - Environment-specific config support (dev/test/prod)
+// - CLI and environment variable overrides (--silent, --log-level)
+// - Graceful fallback to defaults on errors
+// - TypeScript interfaces for type safety
+//
+// Usage:
+//   import { getConfig, reloadConfig, LoggerConfig } from './logger/config';
+//   const config = getConfig();  // Load config once
+//   const config = reloadConfig();  // Force reload
+//
+// Config Search Order:
+//   1. .log-config.{env}.yaml
+//   2. .log-config.yaml
+//   3. config/log-config.{env}.yaml
+//   4. config/log-config.yaml
+//   5. .config/log-config.{env}.yaml
+//   6. .config/log-config.yaml
+//   7. Built-in defaults
+// ===================================================================
+
 import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';

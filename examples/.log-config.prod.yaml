@@ -1,0 +1,74 @@
+# Production: Conservative logging, performance optimized
+logger:
+  name: "prod-logger"
+  version: "1.0"
+
+levels:
+  default: "WARN"
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "ERROR"
+      format: "structured"
+    - type: "file"
+      enabled: true
+      level: "WARN"
+      format: "structured"
+      path: "./logs/application.log"
+      rotation:
+        enabled: true
+        max_size_mb: 100
+        max_files: 30
+        rotation_time: "daily"
+    - type: "file"
+      enabled: true
+      level: "ERROR"
+      format: "structured"
+      path: "./logs/errors.log"
+      rotation:
+        enabled: true
+        max_size_mb: 50
+        max_files: 90
+        rotation_time: "daily"
+
+  formats:
+    structured:
+      timestamp: "iso8601"
+      timezone: "UTC"
+      include_caller: true
+      include_stack: false
+
+context:
+  auto_inject: ["timestamp", "level", "caller_info"]
+  custom_fields:
+    environment: "production"
+    service: "${SERVICE_NAME}"
+    version: "${APP_VERSION}"
+    instance_id: "${INSTANCE_ID}"
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: true
+    fallback_to_console: true
+  performance:
+    async_mode: false
+    buffer_size: 1000
+    lazy_evaluation: true
+
+auto_instrument:
+  patterns: ["Base*", "*Handler", "*Service"]
+  regex_patterns: ["^(Base|Abstract).*", ".*Controller$"]
+  method_patterns: ["^process_.*", "^handle_.*", "^execute_.*"]
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

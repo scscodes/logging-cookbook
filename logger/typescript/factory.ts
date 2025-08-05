@@ -1,3 +1,31 @@
+// ===================================================================
+// LOGGER FACTORY & CORE HANDLERS
+// ===================================================================
+// Purpose: Core logging implementation with handlers and formatters
+// Dependencies: fs, path
+//
+// Key Components:
+// - LogLevel: Enum and mapping utilities
+// - LogContext: Stack trace parsing and metadata injection
+// - LogHandler: Abstract base class for output handlers
+// - ConsoleHandler: Console output with stderr/stdout routing
+// - FileHandler: File output with rotation support
+// - Logger: Main logging class with async support
+// - LoggerFactory: Singleton factory pattern
+//
+// Handler Features:
+// - Per-handler level overrides (inherit from global or specify)
+// - File rotation (size-based and time-based)
+// - Promise/async method support
+// - Cross-platform timezone handling
+// - Structured format: [LEVEL][TIME TZ][function][line]
+//
+// Usage:
+//   import { log, Logger, LoggerFactory } from './logger';
+//   log.info('Message');  // Global logger instance
+//   const logger = LoggerFactory.getLogger('custom');  // Named logger
+// ===================================================================
+
 import * as fs from 'fs';
 import * as path from 'path';
 import * as glob from 'glob';
@@ -140,6 +168,17 @@ abstract class LogHandler {
     }
 
     abstract handle(entry: LogEntry): void;
+
+    protected shouldHandle(level: string): boolean {
+        if (!this.enabled) return false;
+        
+        const levelValue = LOG_LEVEL_MAP[level] ?? LogLevel.INFO;
+        const handlerLevel = this.config.level === 'inherit' 
+            ? LogLevel.INFO  // Will be overridden by global level check
+            : LOG_LEVEL_MAP[this.config.level] ?? LogLevel.INFO;
+        
+        return levelValue >= handlerLevel;
+    }
 
     protected formatEntry(entry: LogEntry): string {
         // New format: [LEVEL][TIME TIMEZONE][location...][###]

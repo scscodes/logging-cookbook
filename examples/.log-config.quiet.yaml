@@ -1,0 +1,50 @@
+# Minimal: Errors only, bare minimum logging
+logger:
+  name: "minimal-logger"
+  version: "1.0"
+
+levels:
+  default: "ERROR"      # Errors only
+  runtime_override: false
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "FATAL"     # Only fatal errors
+      format: "structured"
+
+  formats:
+    structured:
+      timestamp: "none"   # No timestamps
+      timezone: "local"
+      include_caller: false  # No caller info
+      include_stack: false
+
+context:
+  auto_inject: ["level"] # Only log level
+  custom_fields: {}
+
+behavior:
+  silent_mode:
+    env_var: "LOG_SILENT"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: true
+    fallback_to_console: false
+  performance:
+    async_mode: false
+    buffer_size: 1
+    lazy_evaluation: true
+
+auto_instrument:
+  patterns: []          # No auto-instrumentation
+  regex_patterns: []
+  method_patterns: []
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "LOG_SILENT"

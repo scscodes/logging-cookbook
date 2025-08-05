@@ -1,0 +1,54 @@
+# Docker: Console-only logging for container orchestration
+logger:
+  name: "container-logger"
+  version: "1.0"
+
+levels:
+  default: "INFO"
+  runtime_override: true
+  hierarchy: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+
+output:
+  handlers:
+    - type: "console"
+      enabled: true
+      level: "inherit"
+      format: "structured"
+
+  formats:
+    structured:
+      timestamp: "iso8601"
+      timezone: "UTC"
+      include_caller: true
+      include_stack: false
+
+context:
+  auto_inject: ["timestamp", "level", "caller_info"]
+  custom_fields:
+    environment: "${NODE_ENV}"
+    service: "${SERVICE_NAME}"
+    version: "${APP_VERSION}"
+    container_id: "${HOSTNAME}"
+
+behavior:
+  silent_mode:
+    env_var: "DISABLE_LOGGING"
+    cli_flag: "--silent"
+  error_handling:
+    fail_silently: true
+    fallback_to_console: true
+  performance:
+    async_mode: false
+    buffer_size: 500
+    lazy_evaluation: true
+
+auto_instrument:
+  patterns: ["Base*", "*Handler", "*Service", "*Controller"]
+  regex_patterns: ["^(Base|Abstract).*", ".*Controller$"]
+  method_patterns: [".*"]
+
+silence_control:
+  class_attribute: "_silent"
+  init_parameter: "silent"
+  cli_override: "--silent"
+  env_override: "DISABLE_LOGGING"
